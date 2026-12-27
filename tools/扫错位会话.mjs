@@ -9,7 +9,7 @@
 //   node 扫错位会话.mjs --apply      # 把错位的会话目录整个挪到 /sdcard 备份区
 //
 // 分组名规则：cwd 去掉开头 '/'，中间的 '/' 折成 '-'，两边各加 '--'
-//   /root/deepseek -> --root-deepseek--      /sdcard/dsh -> --sdcard-dsh--
+//   /root/work -> --root-deepseek--      /sdcard/dsh -> --sdcard-dsh--
 
 import { readdirSync, statSync, readFileSync, existsSync, mkdirSync, renameSync, cpSync, rmSync } from 'node:fs';
 import { join, basename } from 'node:path';
@@ -52,7 +52,7 @@ function firstFrameHeader(buf) {
 //   · 非 ASCII 字符（中文等）按 UTF-16 码元转成 "~" + 4 位大写十六进制
 //     例：「（记忆库）」-> ~FF08~8BB0~5FC6~5E93~FF09~
 //   · 两边各加 '--'
-//   /root/deepseek                -> --root-deepseek--
+//   /root/work                -> --root-deepseek--
 //   /sdcard/dsh/memory（记忆库）   -> --sdcard-dsh-memory~FF08~8BB0~5FC6~5E93~FF09--
 const projectKey = (cwd) => {
   const body = String(cwd).replace(/^\/+/, '');
