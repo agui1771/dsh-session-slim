@@ -129,6 +129,7 @@ node $WS/history/tools/验会话.mjs <会话文件>                          # �
 | `工作区体检.mjs` / `重建工作区.mjs` | workspace.json 与会话对不上时的检查 / 重建 |
 | `扫错位会话.mjs` | 找「目录分组名 ≠ header.cwd 推出的分组」的会话 |
 | `拆首帧.mjs` | 修「首帧不是纯 header」的会话文件 |
+| `装到本机.sh` | 把本仓库 `tools/` 下的脚本复制到 `$WS/history/tools/` |
 
 更细的流程、逐条踩过的坑、验收四步、回滚，见 [`docs/给AI看-使用说明.md`](docs/给AI看-使用说明.md)；安装/抹除的实测步骤见 [`docs/操作手册-安装与抹除.md`](docs/操作手册-安装与抹除.md)。
 
@@ -183,3 +184,22 @@ cp -p $WS/backups/瘦身前-*.zstd ~/.dsh/sessions/<分组>/session-<id>/session
 ## License
 
 MIT
+
+---
+
+## FAQ
+
+**Q：这是「清 stream 还是 message」？**
+A：都不是「清」。它动的是 `session.v4.jsonl.zstd` 里的事件流（一行一个事件：`user/message` / `assistant/message` / `tool/call` / `tool/result` / `request/header` / `step/start` …）。瘦身把事件合并、把长内容换成指针；抹上下文只换「模型看得见的那串表面」——旧事件一条不删。
+
+**Q：是插件吗？需要装什么？**
+A：不是插件，是一组脚本（Node ≥ 24 + Python 3，零第三方依赖、离线）。装进工作区的 `history/tools/` 就能用；换文件那一步必须由人停掉 DSH 再跑。
+
+**Q：跟记忆插件（如 dsh-memory）什么关系？**
+A：没关系、也不依赖。记忆插件决定「给模型喂什么」；这套解决「会话文件本身太大」。
+
+**Q：会治「思考链复读」吗？**
+A：不治。这套只负责把会话压小；复读通常是上下文污染 / 压缩策略的问题，不在本工具的范围。
+
+**Q：清完就能一直聊下去吗？**
+A：瘦身是减条数、减体积；抹上下文是减 token。真要长聊，还得配上按需的检索/记忆（比如从块索引 `取块.py` 取原文）。内存墙靠瘦身，窗口墙靠抹上下文 + 记忆。
