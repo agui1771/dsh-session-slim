@@ -2,6 +2,8 @@
 
 DSH（DeepSeek Harness）会话日志瘦身工具箱：把已经胀到打不开的 `session.v4.jsonl.zstd`，压到能装、能开、能聊；**老的日志一条不删**。
 
+**English**: [README.en.md](README.en.md)
+
 > 实测环境：DSH 0.3.0-rc.4 · Node 24 · 一加 PLF110 / Android 16（proot 容器）。
 > 工具本身只用 Node + Python 标准库，全程离线，不需要 zstd 命令。
 
@@ -97,14 +99,21 @@ sh $WS/history/tools/安全安装.sh $WS/history/tools/out-<时间>
 bash $WS/history/tools/看守.sh 8     # 阈值 MB
 ```
 
-**可选：抹上下文**：
+**一条命令抹上下文**（窗口快满、模型开始「记不住」时用；自动做完：找会话 → 停 DSH → 备份 → 清索引 → 生成交接书 → 追加抹除帧 → 严格校验）：
 
 ```bash
-# 先备份 + 停 DSH，然后：
-node $WS/history/tools/抹上下文.cjs <会话文件> "上下文已清空" --dry   # 先看
-node $WS/history/tools/抹上下文.cjs <会话文件> "上下文已清空"         # 真抹
-node $WS/history/tools/验会话.mjs <会话文件>                          # 体检
+sh $WS/history/tools/wipe.sh --dry     # 先看它会动谁，一个字节不改
+sh $WS/history/tools/wipe.sh           # 真抹（--yes 不问；-s <id前几位> 指定会话；--note 文件 用自己的交接书）
+# 抹完去 App 里「手动重启」DSH
 ```
+
+> 想拆开手动做也行：
+> ```bash
+> node $WS/history/tools/抹上下文.cjs <会话文件> "上下文已清空" --dry
+> node $WS/history/tools/抹上下文.cjs <会话文件> "上下文已清空"
+> node $WS/history/tools/验会话.mjs <会话文件>
+> ```
+> 记住：**抹之前块索引（`切块.py`）必须先建好**，否则抹完旧内容就真查不到了。
 
 ---
 
@@ -122,6 +131,7 @@ node $WS/history/tools/验会话.mjs <会话文件>                          # �
 | `安全安装.sh` | 检测 DSH 已停 → 备份 → 安装 → 清锁/索引 → 体检 |
 | `回滚这一包.sh` | 换回装之前那份（先停 DSH，会再备份当前文件） |
 | `看守.sh` | 会话大于阈值时自动出包 + 预检（不自动装） |
+| `wipe.sh` | 一条命令抹上下文：停 DSH → 备份 → 清索引 → 生成交接书 → 追加 → 校验 |
 | `抹上下文.cjs` / `抹前摘要.mjs` | 追加 surfaceOp.replace 抹掉表面 / 生成「交接书」摘要 |
 | `在写吗.sh` | 判「现在还有没有人在写这个会话文件」 |
 | `查会话哪去了.sh` | 只读：这条会话在哪、多大、有没有备份、索引在不在 |
@@ -203,3 +213,6 @@ A：不治。这套只负责把会话压小；复读通常是上下文污染 / �
 
 **Q：清完就能一直聊下去吗？**
 A：瘦身是减条数、减体积；抹上下文是减 token。真要长聊，还得配上按需的检索/记忆（比如从块索引 `取块.py` 取原文）。内存墙靠瘦身，窗口墙靠抹上下文 + 记忆。
+
+**Q：窗口快满了、模型开始「记不住」了怎么办？**
+A：先跑 `sh tools/wipe.sh --dry` 看一眼，再 `sh tools/wipe.sh`（它会先停 DSH、备份、生成一张交接书、追加抹除帧、用 DSH 自己的校验器验一遍），然后去 App 里手动重启。旧内容都还在，模型要查就用 `取块.py` 按轮号/关键词翻。
