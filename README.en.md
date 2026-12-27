@@ -193,6 +193,13 @@ No. This only shrinks the log. Repetition usually comes from context pollution /
 **What if the context window is nearly full?**
 Run `sh tools/wipe.sh --dry`, then `sh tools/wipe.sh` (stops DSH, backs up, generates a handoff note, appends the replacement, validates with DSH's own validator), then restart DSH from the App. Old content is still there; use `取块.py` by turn number or keyword.
 
+---
+
+## Companion: compaction gate & cost formula
+
+- **`compact-gate/`** — companion DSH plugin ("compaction gate"): when context hits a threshold (default 15% notify / 30% hard wall / 80% system fallback), it tells the model first — **the model nods, then it compacts**; a stray `/compact` or an automatic trigger also asks first. Also marks forked sessions. Install: copy into the profile's `node_modules/` and add to its `package.json` (or use the plugin manager). It optionally calls a few memory-side helper scripts; they are skipped if absent. Paths can be changed with `DSH_MEMORY_DIR` / `DSH_SESSIONS_DIR`.
+- **`docs/压缩成本模型.md`** (Chinese) — why the trigger sits at 15%: the amortized cost `C(P)`, closed-form optimum `P*`, measured parameters and three caveats (compaction breaks the cache / H is only an estimate / a new session is not compaction).
+
 ## License
 
 MIT

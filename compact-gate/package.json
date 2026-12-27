@@ -1,0 +1,27 @@
+{
+  "name": "dsh-compact-gate",
+  "version": "0.1.8",
+  "description": "压缩闸门 + 副本标记：到线先通知模型、点头才压；分叉出来的会话自动挂「⚠️副本·」前缀，避免他在副本里说了半天才发现。",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "compaction"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,6 @@
+# dsh-compact-gate 的配置层。
+# id 必须与 index.js 里的 `export const name` 完全一致（都是 compact-gate），
+# 不一致的话插件会静默不生效 —— 这是最容易踩的坑。
+- insert:
+    - id: compact-gate
+      name: dsh-compact-gate
